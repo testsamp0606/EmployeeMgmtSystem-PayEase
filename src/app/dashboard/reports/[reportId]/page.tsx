@@ -1,3 +1,8 @@
+"use client";
+
+import { useRef } from 'react';
+import jsPDF from 'jspdf';
+import html2canvas from 'html2canvas';
 import { Header } from "@/components/common/Header";
 import {
   Card,
@@ -5,6 +10,7 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
+  CardFooter,
 } from "@/components/ui/card";
 import { mockReports, mockEmployees } from "@/lib/placeholder-data";
 import {
@@ -17,7 +23,7 @@ import {
   TableFooter
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
-import { Download } from "lucide-react";
+import { Download, Printer } from "lucide-react";
 
 export default function ReportViewerPage({
   params,
@@ -25,6 +31,35 @@ export default function ReportViewerPage({
   params: { reportId: string };
 }) {
   const report = mockReports.find((r) => r.id === params.reportId);
+  const reportRef = useRef<HTMLDivElement>(null);
+
+  const handlePrint = () => {
+    window.print();
+  };
+
+  const handleDownload = () => {
+    if (reportRef.current) {
+      html2canvas(reportRef.current, { scale: 2 }).then((canvas) => {
+        const imgData = canvas.toDataURL('image/png');
+        const pdf = new jsPDF('p', 'mm', 'a4');
+        const pdfWidth = pdf.internal.pageSize.getWidth();
+        const pdfHeight = pdf.internal.pageSize.getHeight();
+        const canvasWidth = canvas.width;
+        const canvasHeight = canvas.height;
+        const ratio = canvasWidth / canvasHeight;
+        const width = pdfWidth;
+        const height = width / ratio;
+        
+        let finalHeight = height;
+        if (height > pdfHeight) {
+          finalHeight = pdfHeight;
+        }
+
+        pdf.addImage(imgData, 'PNG', 0, 0, width, finalHeight);
+        pdf.save(`report-${report?.id}.pdf`);
+      });
+    }
+  };
 
   if (!report) {
     return (
@@ -55,13 +90,12 @@ export default function ReportViewerPage({
     <>
       <Header title={report.name} />
       <main className="flex-1 p-4 md:p-8 pt-6">
-        <Card className="max-w-5xl mx-auto">
+        <Card className="max-w-5xl mx-auto" ref={reportRef}>
           <CardHeader className="flex flex-row justify-between items-center">
             <div>
               <CardTitle>{report.name} - July 2024</CardTitle>
               <CardDescription>{report.description}</CardDescription>
             </div>
-            <Button><Download className="h-4 w-4 mr-2" /> Download</Button>
           </CardHeader>
           <CardContent>
             <div className="border rounded-lg">
@@ -103,6 +137,10 @@ export default function ReportViewerPage({
             </div>
           </CardContent>
         </Card>
+        <div className="max-w-5xl mx-auto mt-4 flex justify-end gap-2">
+            <Button variant="outline" onClick={handlePrint}><Printer className="h-4 w-4 mr-2" /> Print</Button>
+            <Button onClick={handleDownload}><Download className="h-4 w-4 mr-2" /> Download PDF</Button>
+        </div>
       </main>
     </>
   );

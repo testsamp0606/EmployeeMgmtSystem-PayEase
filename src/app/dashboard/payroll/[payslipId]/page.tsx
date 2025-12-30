@@ -1,3 +1,8 @@
+"use client";
+
+import { useRef } from 'react';
+import jsPDF from 'jspdf';
+import html2canvas from 'html2canvas';
 import { Header } from "@/components/common/Header";
 import { mockEmployees, mockPayroll } from "@/lib/placeholder-data";
 import {
@@ -21,6 +26,35 @@ export default function PayslipPage({
 }) {
   const payslip = mockPayroll.find((p) => p.payslipId === params.payslipId);
   const employee = mockEmployees.find((e) => e.id === payslip?.employeeId);
+  const payslipRef = useRef<HTMLDivElement>(null);
+
+  const handlePrint = () => {
+    window.print();
+  };
+
+  const handleDownload = () => {
+    if (payslipRef.current) {
+      html2canvas(payslipRef.current, { scale: 2 }).then((canvas) => {
+        const imgData = canvas.toDataURL('image/png');
+        const pdf = new jsPDF('p', 'mm', 'a4');
+        const pdfWidth = pdf.internal.pageSize.getWidth();
+        const pdfHeight = pdf.internal.pageSize.getHeight();
+        const canvasWidth = canvas.width;
+        const canvasHeight = canvas.height;
+        const ratio = canvasWidth / canvasHeight;
+        const width = pdfWidth;
+        const height = width / ratio;
+
+        let finalHeight = height;
+        if (height > pdfHeight) {
+          finalHeight = pdfHeight;
+        }
+        
+        pdf.addImage(imgData, 'PNG', 0, 0, width, finalHeight);
+        pdf.save(`payslip-${payslip?.payslipId}.pdf`);
+      });
+    }
+  };
 
   if (!payslip || !employee) {
     return (
@@ -59,7 +93,7 @@ export default function PayslipPage({
     <>
       <Header title={`Payslip - ${payslip.month}`} />
       <main className="flex-1 p-4 md:p-8 pt-6">
-        <Card className="max-w-4xl mx-auto">
+        <Card className="max-w-4xl mx-auto" id="payslip" ref={payslipRef}>
           <CardHeader className="bg-muted/30">
             <div className="flex justify-between items-start">
               <div>
@@ -135,11 +169,11 @@ export default function PayslipPage({
              <p className="text-center text-xs text-muted-foreground mt-2 capitalize">Amount in Words: {netSalaryInWords} Rupees Only.</p>
 
           </CardContent>
-          <CardFooter className="justify-end gap-2 bg-muted/30 pt-6">
-            <Button variant="outline"><Printer className="mr-2 h-4 w-4"/> Print</Button>
-            <Button><Download className="mr-2 h-4 w-4"/> Download PDF</Button>
+          </Card>>
+          <CardFooter className="max-w-4xl mx-auto justify-end gap-2 bg-muted/30 p-2 border-t-0 rounded-b-lg">
+            <Button variant="outline" onClick={handlePrint}><Printer className="mr-2 h-4 w-4"/> Print</Button>
+            <Button onClick={handleDownload}><Download className="mr-2 h-4 w-4"/> Download PDF</Button>
           </CardFooter>
-        </Card>
       </main>
     </>
   );
