@@ -12,6 +12,7 @@ import { Separator } from "@/components/ui/separator";
 import { Button } from "@/components/ui/button";
 import { Download, Printer } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { toWords } from 'number-to-words';
 
 export default function PayslipPage({
   params,
@@ -52,6 +53,7 @@ export default function PayslipPage({
   ];
 
   const totalEarnings = earnings.reduce((sum, item) => sum + item.amount, 0);
+  const netSalaryInWords = toWords(payslip.netSalary);
 
   return (
     <>
@@ -130,7 +132,7 @@ export default function PayslipPage({
                 <h3 className="text-lg font-bold text-primary">Net Salary</h3>
                 <p className="text-2xl font-bold text-primary">₹{payslip.netSalary.toLocaleString()}</p>
             </div>
-             <p className="text-center text-xs text-muted-foreground mt-2">Amount in Words: {(new (require('number-to-words'))).toWords(payslip.netSalary)} Rupees Only.</p>
+             <p className="text-center text-xs text-muted-foreground mt-2 capitalize">Amount in Words: {netSalaryInWords} Rupees Only.</p>
 
           </CardContent>
           <CardFooter className="justify-end gap-2 bg-muted/30 pt-6">
