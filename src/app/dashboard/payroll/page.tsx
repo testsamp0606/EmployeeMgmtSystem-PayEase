@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Header } from "@/components/common/Header";
 import {
   Card,
@@ -72,7 +73,7 @@ export default function PayrollPage() {
                       <Badge variant="secondary" className="bg-green-100 text-green-800">{p.status}</Badge>
                     </TableCell>
                     <TableCell className="text-right">
-                      <Button variant="ghost" size="sm">View</Button>
+                      <Button asChild variant="ghost" size="sm"><Link href={`/dashboard/payroll/${p.payslipId}`}>View</Link></Button>
                       <Button variant="ghost" size="sm"><FileDown className="h-4 w-4 mr-1" /> PDF</Button>
                       <Button variant="ghost" size="sm"><Mail className="h-4 w-4 mr-1" /> Email</Button>
                     </TableCell>
