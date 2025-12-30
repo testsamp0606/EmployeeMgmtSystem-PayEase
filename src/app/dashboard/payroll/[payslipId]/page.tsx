@@ -169,7 +169,7 @@ export default function PayslipPage({
              <p className="text-center text-xs text-muted-foreground mt-2 capitalize">Amount in Words: {netSalaryInWords} Rupees Only.</p>
 
           </CardContent>
-          </Card>>
+          </Card>
           <CardFooter className="max-w-4xl mx-auto justify-end gap-2 bg-muted/30 p-2 border-t-0 rounded-b-lg">
             <Button variant="outline" onClick={handlePrint}><Printer className="mr-2 h-4 w-4"/> Print</Button>
             <Button onClick={handleDownload}><Download className="mr-2 h-4 w-4"/> Download PDF</Button>
