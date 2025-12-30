@@ -24,7 +24,8 @@ export default function PayslipPage({
 }: {
   params: { payslipId: string };
 }) {
-  const payslip = mockPayroll.find((p) => p.payslipId === params.payslipId);
+  const { payslipId } = params;
+  const payslip = mockPayroll.find((p) => p.payslipId === payslipId);
   const employee = mockEmployees.find((e) => e.id === payslip?.employeeId);
   const payslipRef = useRef<HTMLDivElement>(null);
 
