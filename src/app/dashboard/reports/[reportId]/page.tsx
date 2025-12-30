@@ -30,7 +30,7 @@ export default function ReportViewerPage({
 }: {
   params: { reportId: string };
 }) {
-  const { reportId } = params;
+  const reportId = params.reportId;
   const report = mockReports.find((r) => r.id === reportId);
   const reportRef = useRef<HTMLDivElement>(null);
 

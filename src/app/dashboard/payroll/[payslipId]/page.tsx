@@ -8,7 +8,6 @@ import { mockEmployees, mockPayroll } from "@/lib/placeholder-data";
 import {
   Card,
   CardContent,
-  CardDescription,
   CardFooter,
   CardHeader,
   CardTitle,
@@ -16,7 +15,6 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { Button } from "@/components/ui/button";
 import { Download, Printer } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { toWords } from 'number-to-words';
 
 export default function PayslipPage({
@@ -24,7 +22,7 @@ export default function PayslipPage({
 }: {
   params: { payslipId: string };
 }) {
-  const { payslipId } = params;
+  const payslipId = params.payslipId;
   const payslip = mockPayroll.find((p) => p.payslipId === payslipId);
   const employee = mockEmployees.find((e) => e.id === payslip?.employeeId);
   const payslipRef = useRef<HTMLDivElement>(null);
